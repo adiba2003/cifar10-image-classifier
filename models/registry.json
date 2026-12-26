@@ -42,7 +42,9 @@
       "macro_f1": 0.518,
       "total_params": 308650,
       "model_size_mb": 1.2,
-      "latency_ms": 6.86
+      "latency_ms": 6.86,
+      "lite_file": "custom_cnn_fp16.npz",
+      "lite_size_mb": 0.55
     },
     "resnet18": {
       "display_name": "ResNet18 (Transfer)",
@@ -66,7 +68,9 @@
       "macro_f1": 0.7757,
       "total_params": 11181642,
       "model_size_mb": 42.73,
-      "latency_ms": 12.964
+      "latency_ms": 12.964,
+      "lite_file": "resnet18_fp16.npz",
+      "lite_size_mb": 19.74
     },
     "mobilenet_v2": {
       "display_name": "MobileNetV2 (Transfer)",
@@ -90,7 +94,9 @@
       "macro_f1": 0.7386,
       "total_params": 2236682,
       "model_size_mb": 8.76,
-      "latency_ms": 15.23
+      "latency_ms": 15.23,
+      "lite_file": "mobilenet_v2_fp16.npz",
+      "lite_size_mb": 3.95
     }
   }
 }

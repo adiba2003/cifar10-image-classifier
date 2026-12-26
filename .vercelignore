@@ -1,0 +1,17 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+tests/
+models/*.pt
+src/train.py
+src/evaluate.py
+src/export_lite.py
+src/data.py
+src/models.py
+src/gradcam.py
+src/predictor.py
+requirements-dev.txt
+README.md

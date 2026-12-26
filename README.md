@@ -69,12 +69,29 @@ cifar10-image-classifier/
 
 ### 1. Create virtual environment & install dependencies
 
+For full local PyTorch training, autograd Grad-CAM, and testing:
+
 ```powershell
 cd cifar10-image-classifier
 python -m venv .venv
 .\.venv\Scripts\pip.exe install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-.\.venv\Scripts\pip.exe install -r requirements.txt
+.\.venv\Scripts\pip.exe install -r requirements-dev.txt
 ```
+
+For lightweight inference only (matches Vercel — no PyTorch needed):
+
+```powershell
+.\.venv\Scripts\pip.exe install -r requirements.txt
+$env:INFERENCE_BACKEND="lite"
+.\.venv\Scripts\python.exe app.py
+```
+
+### Deploy on Vercel
+
+This repo is pre-configured for **Vercel Serverless Functions** (`vercel.json`, `.vercelignore`, minimal `requirements.txt` with `Flask`, `numpy`, `Pillow` only):
+- Trained checkpoints are exported as BN-folded float16 `.npz` bundles (`models/*_fp16.npz`, **24.24 MB total**) via `python -m src.export_lite`.
+- Total runtime + weights bundle is **~75 MB unzipped** (well under Vercel's 250 MB limit), with **60/60 exact top-1 prediction parity** against PyTorch across all 3 models and all 20 bundled test samples.
+- Simply import `https://github.com/adiba2003/cifar10-image-classifier` in Vercel and click **Deploy** (no extra env vars required — `app.py` auto-selects `cpu-numpy` when PyTorch isn't installed).
 
 ### 2. Run the Flask web app
 

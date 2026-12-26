@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request, send_from_directory
@@ -17,13 +18,35 @@ from src.config import (
     REPORTS_DIR,
     SAMPLES_DIR,
 )
-from src.predictor import ImageClassifierService
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB upload limit
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "bmp", "gif"}
-service = ImageClassifierService()
+
+
+def _create_service():
+    """Use full PyTorch backend locally when installed; auto-fallback to pure NumPy on Vercel."""
+    backend = os.environ.get("INFERENCE_BACKEND", "auto").lower()
+    if backend == "lite":
+        from src.lite_predictor import LiteImageClassifierService
+
+        return LiteImageClassifierService()
+    if backend == "torch":
+        from src.predictor import ImageClassifierService
+
+        return ImageClassifierService()
+    try:
+        from src.predictor import ImageClassifierService
+
+        return ImageClassifierService()
+    except ImportError:
+        from src.lite_predictor import LiteImageClassifierService
+
+        return LiteImageClassifierService()
+
+
+service = _create_service()
 
 
 def _load_json_if_exists(path: Path) -> dict | list | None:
