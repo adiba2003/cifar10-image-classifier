@@ -88,7 +88,7 @@ $env:INFERENCE_BACKEND="lite"
 
 ### Deploy on Vercel
 
-This repo is pre-configured for **Vercel Serverless Functions** (`vercel.json`, `.vercelignore`, minimal `requirements.txt` with `Flask`, `numpy`, `Pillow` only):
+This repo is pre-configured for **Vercel zero-config Flask deployment** (`.vercelignore` + minimal `requirements.txt` with `flask`, `numpy`, `Pillow` only — no legacy `vercel.json`):
 - Trained checkpoints are exported as BN-folded float16 `.npz` bundles (`models/*_fp16.npz`, **24.24 MB total**) via `python -m src.export_lite`.
 - Total runtime + weights bundle is **~75 MB unzipped** (well under Vercel's 250 MB limit), with **60/60 exact top-1 prediction parity** against PyTorch across all 3 models and all 20 bundled test samples.
 - Simply import `https://github.com/adiba2003/cifar10-image-classifier` in Vercel and click **Deploy** (no extra env vars required — `app.py` auto-selects `cpu-numpy` when PyTorch isn't installed).
