@@ -1,0 +1,96 @@
+{
+  "best_model": "resnet18",
+  "split_info": {
+    "mode": "stratified_subset",
+    "train_samples": 4000,
+    "val_samples": 1000,
+    "test_samples": 2000,
+    "seed": 42
+  },
+  "classes": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "models": {
+    "custom_cnn": {
+      "display_name": "Custom CIFAR CNN",
+      "short_name": "Custom CNN",
+      "family": "From Scratch",
+      "architecture": "3-stage Residual-style ConvNet (from scratch)",
+      "checkpoint_file": "custom_cnn.pt",
+      "input_size": 32,
+      "normalization_type": "train_split",
+      "normalization_mean": [
+        0.491134,
+        0.482112,
+        0.446447
+      ],
+      "normalization_std": [
+        0.246869,
+        0.243431,
+        0.261604
+      ],
+      "test_accuracy": 0.523,
+      "macro_f1": 0.518,
+      "total_params": 308650,
+      "model_size_mb": 1.2,
+      "latency_ms": 6.86
+    },
+    "resnet18": {
+      "display_name": "ResNet18 (Transfer)",
+      "short_name": "ResNet18",
+      "family": "Transfer Learning",
+      "architecture": "ImageNet-pretrained ResNet18 (partial fine-tuning)",
+      "checkpoint_file": "resnet18.pt",
+      "input_size": 64,
+      "normalization_type": "imagenet",
+      "normalization_mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "normalization_std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "test_accuracy": 0.7775,
+      "macro_f1": 0.7757,
+      "total_params": 11181642,
+      "model_size_mb": 42.73,
+      "latency_ms": 12.964
+    },
+    "mobilenet_v2": {
+      "display_name": "MobileNetV2 (Transfer)",
+      "short_name": "MobileNetV2",
+      "family": "Transfer Learning",
+      "architecture": "ImageNet-pretrained MobileNetV2 (partial fine-tuning)",
+      "checkpoint_file": "mobilenet_v2.pt",
+      "input_size": 64,
+      "normalization_type": "imagenet",
+      "normalization_mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "normalization_std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "test_accuracy": 0.7395,
+      "macro_f1": 0.7386,
+      "total_params": 2236682,
+      "model_size_mb": 8.76,
+      "latency_ms": 15.23
+    }
+  }
+}

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIFAR-10 Vision Studio — Image Classifier & Grad-CAM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <path d="M21 15l-5-5L5 21"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>CIFAR-10 Vision Studio</h1>
+        <p class="subtitle">Custom CNN vs Transfer Learning &bull; Live Grad-CAM Explainability</p>
+      </div>
+    </div>
+
+    <div class="status-group">
+      <span class="pill" id="best-model-pill">Loading models...</span>
+      <span class="pill pill-muted" id="device-pill">CPU</span>
+    </div>
+  </header>
+
+  <nav class="tab-bar" role="tablist" aria-label="Dashboard sections">
+    <button class="tab-btn active" data-tab="predict" role="tab" aria-selected="true">Predict &amp; Grad-CAM</button>
+    <button class="tab-btn" data-tab="comparison" role="tab" aria-selected="false">Model Comparison</button>
+    <button class="tab-btn" data-tab="evaluation" role="tab" aria-selected="false">Evaluation &amp; Errors</button>
+    <button class="tab-btn" data-tab="eda" role="tab" aria-selected="false">Data &amp; EDA</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: PREDICT -->
+    <section id="tab-predict" class="tab-panel active">
+      <div class="predict-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>1. Input Image</h2>
+            <span class="badge">10 Classes</span>
+          </div>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload an image">
+            <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" hidden />
+            <div class="dropzone-empty" id="dropzone-empty">
+              <div class="upload-icon">⬆</div>
+              <p class="drop-title">Drop an image here or click to browse</p>
+              <p class="drop-sub">PNG, JPG, WebP, BMP, GIF &bull; Max 8 MB &bull; You can also paste (Ctrl+V)</p>
+            </div>
+            <img id="preview-thumb" class="preview-thumb hidden" alt="Selected input preview" />
+          </div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="model-select">Model</label>
+              <select id="model-select"></select>
+            </div>
+            <label class="toggle-wrap" title="Run inference across every trained model side by side">
+              <input type="checkbox" id="compare-toggle" />
+              <span class="toggle-track"></span>
+              <span>Compare All</span>
+            </label>
+          </div>
+
+          <div class="controls-row">
+            <label class="toggle-wrap">
+              <input type="checkbox" id="gradcam-toggle" checked />
+              <span class="toggle-track"></span>
+              <span>Grad-CAM</span>
+            </label>
+            <div class="field slider-field">
+              <label for="alpha-slider">Heatmap Opacity <span id="alpha-value">45%</span></label>
+              <input type="range" id="alpha-slider" min="15" max="85" step="5" value="45" />
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="predict-btn" class="btn btn-primary" disabled>Classify Image</button>
+            <button id="clear-btn" class="btn btn-ghost">Reset</button>
+          </div>
+
+          <div class="error-banner hidden" id="predict-error"></div>
+
+          <div class="samples-section">
+            <div class="samples-header">
+              <h3>Or try a real CIFAR-10 test sample</h3>
+              <span class="muted">Click any image</span>
+            </div>
+            <div class="samples-grid" id="samples-grid"></div>
+          </div>
+        </div>
+
+        <div class="card results-card">
+          <div class="card-header">
+            <h2>2. Prediction &amp; Explanation</h2>
+            <span class="muted" id="result-meta">Waiting for image</span>
+          </div>
+
+          <div id="result-empty" class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>Ready to classify</h3>
+            <p>Upload any photo or pick one of the bundled CIFAR-10 test images to inspect class probabilities and Grad-CAM attention maps.</p>
+            <div class="class-chip-list">
+              {% for cls in classes %}
+                <span class="class-chip">{{ emojis[cls] }} {{ cls }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div id="result-loading" class="loading-state hidden">
+            <div class="spinner"></div>
+            <p>Running PyTorch inference &amp; computing Grad-CAM...</p>
+          </div>
+
+          <!-- Single-model result -->
+          <div id="single-result" class="hidden">
+            <div class="verdict-card">
+              <div class="verdict-main">
+                <span class="verdict-emoji" id="verdict-emoji">✈️</span>
+                <div>
+                  <div class="verdict-label" id="verdict-class">airplane</div>
+                  <div class="verdict-sub" id="verdict-model">Model</div>
+                </div>
+              </div>
+              <div class="verdict-stats">
+                <div class="stat-box">
+                  <span class="stat-label">Confidence</span>
+                  <span class="stat-value accent" id="verdict-conf">0%</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">Latency</span>
+                  <span class="stat-value" id="verdict-latency">0 ms</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="sample-match-banner" class="match-banner hidden"></div>
+
+            <div class="visual-box" id="gradcam-panel">
+              <div class="visual-toolbar">
+                <span class="visual-title">Grad-CAM Attention</span>
+                <div class="seg-group">
+                  <button class="seg-btn active" data-cam-view="overlay">Overlay</button>
+                  <button class="seg-btn" data-cam-view="heatmap">Heatmap</button>
+                  <button class="seg-btn" data-cam-view="original">Original</button>
+                </div>
+              </div>
+              <div class="gradcam-stage">
+                <img id="gradcam-img" alt="Grad-CAM visualization" />
+              </div>
+              <p class="visual-caption" id="gradcam-caption">Warm regions indicate pixels contributing most strongly to the predicted class score.</p>
+            </div>
+
+            <div class="probs-box">
+              <h3>Class Probabilities</h3>
+              <div id="probs-list" class="probs-list"></div>
+            </div>
+          </div>
+
+          <!-- Compare-all result -->
+          <div id="compare-result" class="hidden">
+            <div id="compare-sample-banner" class="match-banner hidden"></div>
+            <div id="compare-grid" class="compare-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MODEL COMPARISON -->
+    <section id="tab-comparison" class="tab-panel">
+      <div class="kpi-grid" id="comparison-kpis"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Benchmark Summary (Held-Out Test Split)</h2>
+          <span class="muted" id="split-badge">Loading...</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="comparison-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Family</th>
+                <th>Top-1 Acc</th>
+                <th>95% CI</th>
+                <th>Top-3 Acc</th>
+                <th>Macro F1</th>
+                <th>Log-Loss</th>
+                <th>ECE</th>
+                <th>Params</th>
+                <th>Size (MB)</th>
+                <th>Latency (ms)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><h2>Accuracy vs Latency &amp; Confidence Intervals</h2></div>
+          <img class="report-img" data-report-src="model_comparison" alt="Model comparison chart" />
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Training Curves (Train vs Validation)</h2></div>
+          <img class="report-img" data-report-src="training_curves" alt="Training curves" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Per-Class Performance (Best Model)</h2>
+          <span class="badge" id="per-class-model-name">—</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="per-class-table">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EVALUATION & ERRORS -->
+    <section id="tab-evaluation" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2>Confusion Matrix</h2>
+            <select id="cm-model-select" class="compact-select"></select>
+          </div>
+          <img id="cm-image" class="report-img" alt="Confusion matrix" />
+          <div class="confused-pairs">
+            <h3>Top Confused Pairs</h3>
+            <div id="confused-pairs-list" class="pairs-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Calibration &amp; Reliability Curve</h2></div>
+          <img class="report-img" data-report-src="calibration_curves" alt="Calibration curves" />
+          <div class="confused-pairs">
+            <h3>Slice-Based Error Analysis (Best Model)</h3>
+            <div id="slices-table-wrap" class="table-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Accuracy Across Brightness &amp; Contrast Slices</h2></div>
+        <img class="report-img" data-report-src="slice_analysis" alt="Slice analysis chart" />
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><h2>Highest-Confidence Misclassifications</h2></div>
+          <img class="report-img" data-report-src="misclassified_gallery" alt="Misclassified images gallery" />
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Grad-CAM Explainability Showcase</h2></div>
+          <img class="report-img" data-report-src="gradcam_showcase" alt="Grad-CAM showcase" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA & EDA -->
+    <section id="tab-eda" class="tab-panel">
+      <div class="kpi-grid" id="eda-kpis"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><h2>Data Integrity &amp; Leakage Audit</h2></div>
+          <div class="table-wrap">
+            <table class="data-table" id="audit-table">
+              <thead>
+                <tr>
+                  <th>Check</th>
+                  <th>Count</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="norm-box" id="norm-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Stratified Class Distribution</h2></div>
+          <img class="report-img" data-report-src="class_distribution" alt="Class distribution" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Representative Samples (All 10 Classes)</h2></div>
+        <img class="report-img" data-report-src="sample_grid" alt="Representative CIFAR-10 sample grid" />
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built with PyTorch, torchvision, Flask &amp; pure-PyTorch Grad-CAM &bull; Stratified Train/Val/Test split with zero leakage</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

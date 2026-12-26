@@ -1,0 +1,162 @@
+[
+  {
+    "id": "airplane_1",
+    "filename": "sample_airplane_1.png",
+    "url": "/static/samples/sample_airplane_1.png",
+    "true_label": "airplane",
+    "true_class_idx": 0,
+    "test_index": 3
+  },
+  {
+    "id": "airplane_2",
+    "filename": "sample_airplane_2.png",
+    "url": "/static/samples/sample_airplane_2.png",
+    "true_label": "airplane",
+    "true_class_idx": 0,
+    "test_index": 10
+  },
+  {
+    "id": "automobile_1",
+    "filename": "sample_automobile_1.png",
+    "url": "/static/samples/sample_automobile_1.png",
+    "true_label": "automobile",
+    "true_class_idx": 1,
+    "test_index": 6
+  },
+  {
+    "id": "automobile_2",
+    "filename": "sample_automobile_2.png",
+    "url": "/static/samples/sample_automobile_2.png",
+    "true_label": "automobile",
+    "true_class_idx": 1,
+    "test_index": 9
+  },
+  {
+    "id": "bird_1",
+    "filename": "sample_bird_1.png",
+    "url": "/static/samples/sample_bird_1.png",
+    "true_label": "bird",
+    "true_class_idx": 2,
+    "test_index": 25
+  },
+  {
+    "id": "bird_2",
+    "filename": "sample_bird_2.png",
+    "url": "/static/samples/sample_bird_2.png",
+    "true_label": "bird",
+    "true_class_idx": 2,
+    "test_index": 35
+  },
+  {
+    "id": "cat_1",
+    "filename": "sample_cat_1.png",
+    "url": "/static/samples/sample_cat_1.png",
+    "true_label": "cat",
+    "true_class_idx": 3,
+    "test_index": 0
+  },
+  {
+    "id": "cat_2",
+    "filename": "sample_cat_2.png",
+    "url": "/static/samples/sample_cat_2.png",
+    "true_label": "cat",
+    "true_class_idx": 3,
+    "test_index": 8
+  },
+  {
+    "id": "deer_1",
+    "filename": "sample_deer_1.png",
+    "url": "/static/samples/sample_deer_1.png",
+    "true_label": "deer",
+    "true_class_idx": 4,
+    "test_index": 22
+  },
+  {
+    "id": "deer_2",
+    "filename": "sample_deer_2.png",
+    "url": "/static/samples/sample_deer_2.png",
+    "true_label": "deer",
+    "true_class_idx": 4,
+    "test_index": 26
+  },
+  {
+    "id": "dog_1",
+    "filename": "sample_dog_1.png",
+    "url": "/static/samples/sample_dog_1.png",
+    "true_label": "dog",
+    "true_class_idx": 5,
+    "test_index": 12
+  },
+  {
+    "id": "dog_2",
+    "filename": "sample_dog_2.png",
+    "url": "/static/samples/sample_dog_2.png",
+    "true_label": "dog",
+    "true_class_idx": 5,
+    "test_index": 16
+  },
+  {
+    "id": "frog_1",
+    "filename": "sample_frog_1.png",
+    "url": "/static/samples/sample_frog_1.png",
+    "true_label": "frog",
+    "true_class_idx": 6,
+    "test_index": 4
+  },
+  {
+    "id": "frog_2",
+    "filename": "sample_frog_2.png",
+    "url": "/static/samples/sample_frog_2.png",
+    "true_label": "frog",
+    "true_class_idx": 6,
+    "test_index": 5
+  },
+  {
+    "id": "horse_1",
+    "filename": "sample_horse_1.png",
+    "url": "/static/samples/sample_horse_1.png",
+    "true_label": "horse",
+    "true_class_idx": 7,
+    "test_index": 13
+  },
+  {
+    "id": "horse_2",
+    "filename": "sample_horse_2.png",
+    "url": "/static/samples/sample_horse_2.png",
+    "true_label": "horse",
+    "true_class_idx": 7,
+    "test_index": 17
+  },
+  {
+    "id": "ship_1",
+    "filename": "sample_ship_1.png",
+    "url": "/static/samples/sample_ship_1.png",
+    "true_label": "ship",
+    "true_class_idx": 8,
+    "test_index": 1
+  },
+  {
+    "id": "ship_2",
+    "filename": "sample_ship_2.png",
+    "url": "/static/samples/sample_ship_2.png",
+    "true_label": "ship",
+    "true_class_idx": 8,
+    "test_index": 2
+  },
+  {
+    "id": "truck_1",
+    "filename": "sample_truck_1.png",
+    "url": "/static/samples/sample_truck_1.png",
+    "true_label": "truck",
+    "true_class_idx": 9,
+    "test_index": 11
+  },
+  {
+    "id": "truck_2",
+    "filename": "sample_truck_2.png",
+    "url": "/static/samples/sample_truck_2.png",
+    "true_label": "truck",
+    "true_class_idx": 9,
+    "test_index": 14
+  }
+]
